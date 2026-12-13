@@ -1,0 +1,29 @@
+.progress {
+  overflow-wrap: anywhere;
+
+  &__row {
+    display: flex;
+
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+
+    margin-bottom: 10px;
+    padding: 18px;
+
+    border-radius: 18px;
+
+    background: var(--panel);
+  }
+
+  &__delete,
+  &__date {
+    min-width: 44px;
+
+    margin-left: auto;
+  }
+
+  &__name {
+    min-width: 200px;
+  }
+}

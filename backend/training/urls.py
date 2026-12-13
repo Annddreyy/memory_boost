@@ -1,0 +1,14 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("health", views.HealthView.as_view()),
+    path("profile", views.ProfileView.as_view()),
+    path("register", views.RegisterView.as_view()),
+    path("login", views.LoginView.as_view()),
+    path("logout", views.LogoutView.as_view()),
+    path("settings", views.SettingsView.as_view()),
+    path("sessions", views.SessionsView.as_view()),
+    path("sessions/<int:session_id>", views.SessionDetailView.as_view()),
+]

@@ -1,0 +1,6 @@
+dist
+node_modules
+public
+src/mocks/mockServiceWorker.js
+.husky/_
+package-lock.json

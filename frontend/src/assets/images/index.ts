@@ -1,0 +1,10 @@
+export { default as logicQuest } from './games/logic-quest.svg?no-inline';
+export { default as mathChain } from './games/math-chain.svg?no-inline';
+export { default as memoryCards } from './games/memory-cards.svg?no-inline';
+export { default as runner } from './runner.svg?no-inline';
+export { default as missing } from './games/missing.svg?no-inline';
+export { default as code } from './games/code.svg?no-inline';
+export { default as series } from './games/series.svg?no-inline';
+export { default as order } from './games/order.svg?no-inline';
+export { default as arrows } from './games/arrows.svg?no-inline';
+export { default as week } from './games/week.svg?no-inline';
