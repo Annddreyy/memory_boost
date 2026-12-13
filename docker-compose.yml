@@ -1,5 +1,16 @@
 name: memoryboost
 services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_MOCKS: ${VITE_MOCKS:-false}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
   db:
     image: postgres:17-alpine
     environment:
@@ -21,8 +32,8 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-memoryboost}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing server variable POSTGRES_PASSWORD}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Missing server variable DJANGO_SECRET_KEY}
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
-      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,annddreyy-memory-boost-b620.twc1.net}
+      DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-https://annddreyy-memory-boost-b620.twc1.net}
     depends_on:
       db:
         condition: service_healthy
@@ -34,14 +45,3 @@ services:
       timeout: 5s
       retries: 15
       start_period: 10s
-
-  frontend:
-    build:
-      context: ./frontend
-      args:
-        VITE_MOCKS: ${VITE_MOCKS:-false}
-    depends_on:
-      backend:
-        condition: service_healthy
-    ports:
-      - "8080:80"
