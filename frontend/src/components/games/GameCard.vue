@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowUpRight, ChartNoAxesColumn } from 'lucide-vue-next';
+import { ArrowUpRight, ChartNoAxesColumn } from '@lucide/vue';
 
 import {
   arrows,

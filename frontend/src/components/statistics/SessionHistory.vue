@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { Trash2 } from 'lucide-vue-next';
+import { Trash2 } from '@lucide/vue';
 
 import { formatDay, ICON_SIZE, SESSIONS_API, useSession } from '@/shared';
 

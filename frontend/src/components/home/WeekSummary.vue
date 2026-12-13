@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { CalendarDays, Check, ChevronRight, Flame } from 'lucide-vue-next';
+import { CalendarDays, Check, ChevronRight, Flame } from '@lucide/vue';
 
 import { formatDay, ICON_SIZE } from '@/shared';
 

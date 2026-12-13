@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { Flame, Play } from 'lucide-vue-next';
+import { Flame, Play } from '@lucide/vue';
 
 import { runner } from '@/assets/images';
 import type { Game } from '@/shared';

@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { Trophy } from 'lucide-vue-next';
+import { Trophy } from '@lucide/vue';
 
 import type { Session } from '@/shared';
 import { formatDay } from '@/shared';

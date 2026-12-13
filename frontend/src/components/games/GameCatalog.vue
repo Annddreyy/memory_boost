@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import { ArrowRight } from 'lucide-vue-next';
+import { ArrowRight } from '@lucide/vue';
 
 import { ICON_SIZE, useSession } from '@/shared';
 

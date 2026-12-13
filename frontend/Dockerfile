@@ -1,7 +1,7 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 COPY package*.json ./
-RUN HUSKY=0 npm ci
+RUN HUSKY=0 npm ci --no-audit --no-fund
 COPY . .
 ARG VITE_MOCKS=true
 ENV VITE_MOCKS=$VITE_MOCKS

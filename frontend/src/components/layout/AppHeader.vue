@@ -48,7 +48,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 
-import { ChartNoAxesColumn, House, LayoutGrid, Settings, Trophy } from 'lucide-vue-next';
+import { ChartNoAxesColumn, House, LayoutGrid, Settings, Trophy } from '@lucide/vue';
 
 import { ICON_SIZE, useSession } from '@/shared';
 
