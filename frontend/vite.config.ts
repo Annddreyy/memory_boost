@@ -6,6 +6,7 @@ const API_PROXY = { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: fal
 
 export default {
   plugins: [vue()],
+  envDir: false,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: { proxy: API_PROXY },
   preview: { proxy: API_PROXY },
