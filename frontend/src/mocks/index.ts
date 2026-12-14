@@ -4,9 +4,14 @@ import { setupWorker } from 'msw/browser';
 import type { Credentials, Profile, Result, Session, Settings } from '@/shared';
 import { FULL_PERCENT, GAME_ID } from '@/shared';
 
+import { badges } from './badges';
+
 interface Database {
   current: string | null;
-  users: Record<string, Omit<Profile, 'games'> & { salt?: string; hash?: string }>;
+  users: Record<
+    string,
+    Omit<Profile, 'games' | 'badges'> & { reports?: string[]; salt?: string; hash?: string }
+  >;
 }
 const STORAGE_KEY = 'boost';
 const PASSWORD_ITERATIONS = 200_000;
@@ -144,6 +149,19 @@ function profile(db: Database): Profile | null {
     dark,
     notify,
     history,
+    badges: badges.map(({ title, description, gameCategory, count, perfect }) => {
+      const matches = history.filter(
+        (s) =>
+          (!perfect || !s.errors) &&
+          (!gameCategory || GAMES.find((g) => g.id === s.game)?.category === gameCategory),
+      );
+      return {
+        title,
+        description,
+        category: gameCategory || (perfect ? 'Точность' : 'Регулярность'),
+        date: matches.at(-count)?.date ?? null,
+      };
+    }),
     games: GAMES.map((game) => ({
       ...game,
       level: nextLevel(history.find((session) => session.game === game.id)),
@@ -209,6 +227,40 @@ export const worker = setupWorker(
       case 'logout':
         db.current = null;
         break;
+      case 'reports': {
+        const { message } = (await request.json()) as { message: string };
+        if (!user || !message.trim() || message.length > 2000) {
+          return fail('Проверьте сообщение');
+        }
+        (user.reports ??= []).push(message.trim());
+        break;
+      }
+      case 'password':
+      case 'delete-account': {
+        const { password, newPassword } = (await request.json()) as {
+          password: string;
+          newPassword?: string;
+        };
+        if (!db.current || !user?.salt || (await digest(password, user.salt)) !== user.hash) {
+          return fail('Неверный текущий пароль');
+        }
+        if (params.action === 'delete-account') {
+          delete db.users[db.current];
+          db.current = null;
+        } else {
+          if (
+            !newPassword ||
+            newPassword.length < 8 ||
+            newPassword.length > 128 ||
+            password === newPassword
+          ) {
+            return fail('Проверьте новый пароль');
+          }
+          user.salt = crypto.randomUUID();
+          user.hash = await digest(newPassword, user.salt);
+        }
+        break;
+      }
       case 'settings': {
         if (!user) {
           return fail('Войдите в профиль');

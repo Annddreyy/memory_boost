@@ -83,6 +83,7 @@ class Achievement(models.Model):
     code = models.SlugField(unique=True)
     title = models.CharField(max_length=150)
     description = models.TextField()
+    game_category = models.CharField(max_length=16, choices=Game.Category.choices, blank=True)
     required_sessions = models.PositiveSmallIntegerField(default=1)
     requires_perfect = models.BooleanField(default=False)
 
@@ -97,3 +98,9 @@ class UserAchievement(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["user", "achievement"], name="unique_user_achievement")
         ]
+
+
+class BugReport(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    message = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)

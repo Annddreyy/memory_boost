@@ -42,6 +42,9 @@ try {
   await page.waitForSelector('.game__option');
   await button('Достижения');
   await page.waitForURL('**/achievements');
+  await page.waitForSelector('.progress__row');
+  assert.equal(await page.locator('.progress__row').count(), 23);
+  assert.equal(await page.locator('.achievements h2').count(), 5);
   await page.goBack();
   await page.waitForSelector('.game__option');
   await button('Настройки');
@@ -177,6 +180,23 @@ try {
     (expected) => document.querySelectorAll('.progress__row').length === expected,
     TOTAL_GAMES - 1,
   );
+  await button('Настройки');
+  await page.getByText('Помощь', { exact: true }).click();
+  await page.locator('textarea').fill('Проверка формы');
+  await button('Сохранить в браузере');
+  await page.getByText('Сохранено в браузере', { exact: true }).waitFor();
+  await page.getByText('Смена пароля', { exact: true }).click();
+  await page.getByLabel('Текущий пароль').fill(TEST_CREDENTIALS.password);
+  const replacement = 'updated-password';
+  await page.getByLabel('Новый пароль (8').fill(replacement);
+  await page.getByLabel('Повторите новый пароль').fill(replacement);
+  await button('Изменить пароль');
+  await page.getByText('Пароль изменён', { exact: true }).waitFor();
+  await page.getByText('Удаление аккаунта', { exact: true }).click();
+  await page.getByLabel('Пароль для удаления').fill(replacement);
+  await page.getByLabel('Подтверждаю удаление аккаунта').check();
+  await button('Удалить аккаунт навсегда');
+  await page.waitForURL('**/login');
   assert.deepEqual(failed, []);
   console.log('login and deletion OK');
 } finally {

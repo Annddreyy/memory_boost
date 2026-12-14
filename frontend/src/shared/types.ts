@@ -32,9 +32,17 @@ export interface Credentials {
   password: string;
 }
 
+export interface Badge {
+  title: string;
+  description: string;
+  category: string;
+  date: number | null;
+}
+
 export interface Profile extends Partial<Settings> {
   name: string;
   email?: string;
   history: Session[];
+  badges: Badge[];
   games: Game[];
 }

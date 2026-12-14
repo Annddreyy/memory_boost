@@ -1,4 +1,5 @@
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.db import transaction
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
@@ -7,7 +8,9 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView, exception_handler
 
-from . import services
+from . import repositories, services
+from .models import BugReport
+from .serializers import ChangePasswordSerializer, PasswordSerializer, ReportSerializer
 from .serializers import LoginSerializer, RegistrationSerializer, ResultSerializer, SettingsSerializer
 
 
@@ -93,3 +96,36 @@ class HealthView(APIView):
 
     def get(self, request):
         return Response({"status": "ok"})
+
+
+def verified_user(request, password):
+    user = repositories.lock_user(request.user)
+    if not user.check_password(password):
+        raise services.ServiceError("Неверный текущий пароль")
+    return user
+
+
+class PasswordView(APIView):
+    @transaction.atomic
+    def post(self, request):
+        data = validated(ChangePasswordSerializer, request)
+        user = verified_user(request, data["password"])
+        user.set_password(data["newPassword"])
+        user.save(update_fields=["password"])
+        update_session_auth_hash(request, user)
+        return Response(services.profile(user))
+
+
+class DeleteAccountView(APIView):
+    @transaction.atomic
+    def post(self, request):
+        user = verified_user(request, validated(PasswordSerializer, request)["password"])
+        logout(request)
+        user.delete()
+        return JsonResponse(None, safe=False)
+
+
+class ReportView(APIView):
+    def post(self, request):
+        BugReport.objects.create(user=request.user, **validated(ReportSerializer, request))
+        return Response(services.profile(request.user), status=201)

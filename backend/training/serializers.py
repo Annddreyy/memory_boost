@@ -30,3 +30,20 @@ class ResultSerializer(serializers.Serializer):
     startedAt = serializers.IntegerField(
         source="started_at", min_value=0, max_value=253_402_300_799_000, required=False,
     )
+
+
+class PasswordSerializer(serializers.Serializer):
+    password = serializers.CharField(max_length=128, trim_whitespace=False, write_only=True)
+
+
+class ChangePasswordSerializer(PasswordSerializer):
+    newPassword = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False, write_only=True)
+
+    def validate(self, attrs):
+        if attrs["newPassword"] == attrs["password"]:
+            raise serializers.ValidationError("Новый пароль должен отличаться от текущего")
+        return attrs
+
+
+class ReportSerializer(serializers.Serializer):
+    message = serializers.CharField(max_length=2000)

@@ -49,14 +49,18 @@ def next_level(game, previous):
 
 
 def refresh_awards(user):
-    sessions = list(repo.history(user).reverse())
-    earned = {award.achievement_id for award in repo.awards(user)}
+    sessions = list(repo.history(user).select_related("game").reverse())
+    earned = {a.achievement_id: a for a in repo.awards(user)}
     for achievement in repo.achievements():
-        if achievement.pk in earned:
-            continue
-        matching = [s for s in sessions if not achievement.requires_perfect or not s.errors]
+        previous = earned.get(achievement.pk)
+        matching = [s for s in sessions if (not achievement.requires_perfect or not s.errors)
+                    and (not achievement.game_category or s.game.category == achievement.game_category)]
         if len(matching) >= achievement.required_sessions:
-            repo.award(user, achievement, matching[achievement.required_sessions - 1])
+            session = matching[achievement.required_sessions - 1]
+            if not previous or previous.session_id != session.pk:
+                repo.award(user, achievement, session)
+        elif previous:
+            previous.delete()
 
 
 @transaction.atomic
@@ -97,6 +101,7 @@ def profile(user):
     if not user.is_authenticated:
         return None
     sessions = list(repo.history(user))
+    dates = {a.achievement_id: timestamp(a.awarded_at) for a in repo.awards(user)}
     latest = {}
     for session in sessions:
         latest.setdefault(session.game_id, session)
@@ -116,6 +121,12 @@ def profile(user):
              "errors": session.errors, "accuracy": session.accuracy,
              "seconds": session.reaction_ms / MS_PER_SECOND}
             for session in sessions
+        ],
+        "badges": [
+            {"title": a.title, "description": a.description, "date": dates.get(a.pk),
+             "category": a.get_game_category_display() if a.game_category else
+                         ("Точность" if a.requires_perfect else "Регулярность")}
+            for a in repo.achievements()
         ],
         "achievements": [
             {"code": award.achievement.code, "title": award.achievement.title,

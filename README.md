@@ -108,3 +108,15 @@ $cluster = Join-Path $env:LOCALAPPDATA 'MemoryBoost\postgres17'
 В `frontend/src/shared/api` общий HTTP-клиент находится в `client.ts`. Файл `index.ts` экспортирует объекты `AUTH_API` из `auth.ts`, `PROFILE_API` из `profile.ts` и `SESSIONS_API` из `sessions.ts`. Обработчики MSW находятся в `frontend/src/mocks/index.ts`. GET /api/profile возвращает профиль с играми и историей или null. POST /api/register, /api/login, /api/logout, /api/settings, /api/sessions и DELETE /api/sessions/:id возвращают обновлённое состояние. POST /api/demo используется только для демонстрации.
 
 Django использует сессии. Перед первой отправкой данных клиент получает cookie csrftoken через GET /api/profile и передаёт её значение в X-CSRFToken при POST и DELETE. После входа токен обновляется. Ошибки API содержат поле message. В режиме Django для чтения профиля и записи результатов требуется соединение с сервером. Локальные демо-данные не переносятся в PostgreSQL.
+
+## Модель данных и обращения
+
+После обновления примените миграции командой `python manage.py migrate` из backend. Compose делает это при запуске. Миграция 0004 начисляет новые награды по существующей истории.
+
+В серверном режиме форма «Настройки → Помощь» сохраняет сообщения в PostgreSQL. Для просмотра последних обращений в контейнере используйте:
+
+```sh
+docker compose exec backend python manage.py shell -c "from training.models import BugReport; print(list(BugReport.objects.order_by('-created_at').values('id','user_id','created_at','message')[:20]))"
+```
+
+Почтовая рассылка не настроена. Удаление аккаунта удаляет и обращения пользователя. В режиме VITE_MOCKS=true сообщения остаются в localStorage этого браузера.

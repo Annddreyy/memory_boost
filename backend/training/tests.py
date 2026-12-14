@@ -1,7 +1,7 @@
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from .models import User
+from .models import BugReport, GameSession, User, UserAchievement
 
 ACCOUNT = {"email": "Anna@example.org", "name": "Анна", "password": "test-password"}
 RESULT = {"game": 0, "accuracy": 100, "seconds": 2.57, "level": 1, "errors": 0}
@@ -83,4 +83,33 @@ class ApiTests(TestCase):
         for level in range(2, 11):
             result = self.send("sessions", dict(RESULT, level=level), expected=201)
         self.assertEqual(result["games"][0]["level"], 10)
-        self.assertEqual(len(result["achievements"]), 3)
+        self.assertEqual(len(result["badges"]), 23)
+        self.assertEqual(len(result["achievements"]), 12)
+
+    def test_account(self):
+        self.send("reports", {"message": "Ошибка"}, expected=403)
+        self.register()
+        self.send("reports", {"message": " "}, expected=400)
+        self.send("reports", {"message": "Ошибка"}, expected=201)
+        self.assertEqual(BugReport.objects.get().message, "Ошибка")
+        self.send("sessions", RESULT, expected=201)
+        change = {"password": ACCOUNT["password"], "newPassword": "new-password"}
+        self.send("password", dict(change, password="bad"), expected=400)
+        self.send("password", change)
+        self.assertTrue(self.client.get("/api/profile").json())
+        self.send("delete-account", change, expected=400)
+        self.send("logout")
+        self.send("login", ACCOUNT, expected=401)
+        self.send("login", dict(ACCOUNT, password=change["newPassword"]))
+        self.send("delete-account", {"password": change["newPassword"]})
+        self.assertIsNone(self.client.get("/api/profile").json())
+        for model in [User, GameSession, UserAchievement, BugReport]:
+            self.assertFalse(model.objects.exists())
+
+    def test_earlier_session_removed(self):
+        self.register()
+        for game in [0, 3, 6]:
+            result = self.send("sessions", dict(RESULT, game=game), expected=201)
+        self.assertEqual(len(result["achievements"]), 5)
+        result = self.send(f"sessions/{result['history'][-1]['id']}", method="delete")
+        self.assertEqual(len(result["achievements"]), 2)

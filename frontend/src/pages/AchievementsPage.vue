@@ -1,7 +1,7 @@
 <template>
   <section class="achievements">
     <h1 class="achievements__title">Достижения</h1>
-    <BadgeList :history="profile.history"
+    <BadgeList :badges="profile.badges"
     />
   </section>
 </template>
